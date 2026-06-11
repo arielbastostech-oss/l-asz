@@ -1,0 +1,898 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Para Você, Layanne 🤍</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Lato:wght@300;400&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #1a1a2e;
+      --bg2: #16213e;
+      --rose: #f2a7bb;
+      --rose-deep: #c9748a;
+      --nude: #f7e7e7;
+      --white: #ffffff;
+      --muted: rgba(247, 231, 231, 0.5);
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--nude);
+      font-family: 'Lato', sans-serif;
+      font-weight: 300;
+      overflow-x: hidden;
+    }
+
+    /* ── CANVAS DE CORAÇÕES ── */
+    #hearts-canvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.35;
+    }
+
+    section, footer { position: relative; z-index: 1; }
+
+    /* ── HERO ── */
+    #hero {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 2rem;
+      gap: 1.2rem;
+    }
+
+    .hero-eyebrow {
+      font-family: 'Lato', sans-serif;
+      font-weight: 300;
+      font-size: 0.85rem;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: var(--rose);
+      opacity: 0;
+      animation: fadeUp 1s ease forwards 0.3s;
+    }
+
+    .hero-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(3.5rem, 12vw, 7rem);
+      font-weight: 600;
+      color: var(--white);
+      line-height: 1.05;
+      opacity: 0;
+      animation: fadeUp 1s ease forwards 0.6s;
+    }
+
+    .hero-title span { color: var(--rose); font-style: italic; }
+
+    .hero-sub {
+      font-size: 1rem;
+      color: var(--muted);
+      max-width: 380px;
+      line-height: 1.7;
+      opacity: 0;
+      animation: fadeUp 1s ease forwards 0.9s;
+    }
+
+    .scroll-hint {
+      margin-top: 2.5rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.4rem;
+      opacity: 0;
+      animation: fadeUp 1s ease forwards 1.4s;
+      color: var(--muted);
+      font-size: 0.75rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+    }
+
+    .scroll-hint .line {
+      width: 1px;
+      height: 40px;
+      background: linear-gradient(to bottom, var(--rose), transparent);
+      animation: lineGrow 1.5s ease-in-out infinite;
+    }
+
+    @keyframes lineGrow {
+      0%, 100% { transform: scaleY(1); opacity: 1; }
+      50% { transform: scaleY(0.4); opacity: 0.4; }
+    }
+
+    /* ── SEÇÃO GENÉRICA ── */
+    .section {
+      padding: 6rem 1.5rem;
+      max-width: 780px;
+      margin: 0 auto;
+    }
+
+    .section-label {
+      font-size: 0.75rem;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: var(--rose);
+      margin-bottom: 1rem;
+    }
+
+    .section-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(1.8rem, 5vw, 2.8rem);
+      color: var(--white);
+      margin-bottom: 1.8rem;
+      line-height: 1.2;
+    }
+
+    .section-title em { color: var(--rose); font-style: italic; }
+
+    .section-text {
+      font-size: 1.05rem;
+      line-height: 1.9;
+      color: var(--nude);
+      opacity: 0.85;
+    }
+
+    .divider {
+      width: 48px;
+      height: 1px;
+      background: var(--rose-deep);
+      margin: 3rem auto;
+      opacity: 0.6;
+    }
+
+    /* ── CONTADORES ── */
+    #counters {
+      padding: 6rem 1.5rem;
+      background: var(--bg2);
+    }
+
+    .counters-inner {
+      max-width: 860px;
+      margin: 0 auto;
+      text-align: center;
+    }
+
+    .counters-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 2rem;
+      margin-top: 3rem;
+    }
+
+    .counters-grid .counter-card:last-child {
+      grid-column: 1 / -1;
+      max-width: calc(50% - 1rem);
+      margin: 0 auto;
+      width: 100%;
+    }
+
+    .counter-card {
+      border: 1px solid rgba(242, 167, 187, 0.18);
+      border-radius: 16px;
+      padding: 2.2rem 1.5rem;
+      background: rgba(242, 167, 187, 0.04);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.6rem;
+      transition: border-color 0.3s, background 0.3s;
+    }
+
+    .counter-card:hover {
+      border-color: rgba(242, 167, 187, 0.45);
+      background: rgba(242, 167, 187, 0.08);
+    }
+
+    .counter-icon { font-size: 1.6rem; }
+
+    .counter-label {
+      font-size: 0.72rem;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: var(--rose);
+    }
+
+    /* tempo em linha */
+    .counter-time-row {
+      display: flex;
+      gap: 0.6rem;
+      align-items: flex-end;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .counter-time-block {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .counter-days {
+      font-family: 'Playfair Display', serif;
+      font-size: 2.6rem;
+      font-weight: 600;
+      color: var(--white);
+      line-height: 1;
+    }
+
+    .counter-hours {
+      font-family: 'Playfair Display', serif;
+      font-size: 2.6rem;
+      font-weight: 600;
+      color: var(--rose);
+      line-height: 1;
+    }
+
+    .counter-seconds {
+      font-family: 'Playfair Display', serif;
+      font-size: 2.6rem;
+      font-weight: 600;
+      color: var(--nude);
+      opacity: 0.7;
+      line-height: 1;
+    }
+
+    .counter-time-sep {
+      font-family: 'Playfair Display', serif;
+      font-size: 2rem;
+      color: var(--muted);
+      padding-bottom: 0.1rem;
+    }
+
+    .counter-unit {
+      font-size: 0.65rem;
+      color: var(--muted);
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      margin-top: 0.25rem;
+    }
+
+    .counter-since {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 0.5rem;
+    }
+
+    /* foto na carta */
+    .carta-photo {
+      margin-top: 2.5rem;
+      width: 100%;
+      aspect-ratio: 4/3;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid rgba(242, 167, 187, 0.2);
+      background: rgba(242, 167, 187, 0.05);
+      position: relative;
+    }
+
+    .carta-photo img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      display: block;
+    }
+
+    .carta-photo-placeholder {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.6rem;
+      color: var(--muted);
+      font-size: 0.85rem;
+      text-align: center;
+    }
+
+    .carta-photo-placeholder span { font-size: 2.5rem; }
+
+    .carta-photo-placeholder {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.6rem;
+      color: var(--muted);
+      font-size: 0.85rem;
+      text-align: center;
+    }
+
+    .carta-photo-placeholder span { font-size: 2.5rem; }
+
+    /* ── LUGARES ── */
+    #places {
+      padding: 6rem 1.5rem;
+    }
+
+    .places-inner {
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    .places-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1.4rem;
+      margin-top: 3rem;
+    }
+
+    .places-grid .place-card:last-child {
+      grid-column: 1 / -1;
+      max-width: calc(50% - 0.7rem);
+      margin: 0 auto;
+      width: 100%;
+    }
+
+    .place-card {
+      position: relative;
+      border-radius: 14px;
+      overflow: hidden;
+      aspect-ratio: 4/3;
+      background: rgba(242, 167, 187, 0.06);
+      border: 1px solid rgba(242, 167, 187, 0.15);
+    }
+
+    .place-card img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center top;
+      display: block;
+      transition: transform 0.5s ease;
+    }
+
+    .place-card:hover img { transform: scale(1.05); }
+
+    .place-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgba(26,26,46,0.85) 0%, transparent 55%);
+      display: flex;
+      align-items: flex-end;
+      padding: 1.2rem;
+      z-index: 1;
+    }
+
+    .place-caption {
+      font-family: 'Playfair Display', serif;
+      font-size: 1rem;
+      color: var(--white);
+      font-style: italic;
+    }
+
+    /* placeholder quando não há imagem */
+    .place-placeholder {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.6rem;
+      color: var(--muted);
+      font-size: 0.8rem;
+      text-align: center;
+      padding: 1rem;
+    }
+
+    .place-placeholder span { font-size: 2rem; }
+
+    /* ── CARROSSEL ── */
+    #carousel-section {
+      padding: 6rem 0;
+      background: var(--bg2);
+      overflow: hidden;
+    }
+
+    .carousel-header {
+      text-align: center;
+      padding: 0 1.5rem;
+      margin-bottom: 3rem;
+    }
+
+    .carousel-track-wrap {
+      position: relative;
+      overflow: hidden;
+    }
+
+    .carousel-track {
+      display: flex;
+      gap: 1.2rem;
+      padding: 0 1.5rem;
+      will-change: transform;
+      /* animação definida via JS */
+    }
+
+    .carousel-slide {
+      flex-shrink: 0;
+      width: 280px;
+      height: 360px;
+      border-radius: 16px;
+      overflow: hidden;
+      background: rgba(242, 167, 187, 0.06);
+      border: 1px solid rgba(242, 167, 187, 0.15);
+    }
+
+    .carousel-slide img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center top;
+      display: block;
+    }
+
+    /* ── FOOTER ── */
+    footer {
+      text-align: center;
+      padding: 4rem 1.5rem;
+      color: var(--muted);
+      font-size: 0.82rem;
+      line-height: 2;
+    }
+
+    footer .footer-heart {
+      font-size: 1.4rem;
+      display: block;
+      margin-bottom: 0.5rem;
+      color: var(--rose);
+    }
+
+    /* ── ANIMAÇÕES ── */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(28px);
+      transition: opacity 0.8s ease, transform 0.8s ease;
+    }
+
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (max-width: 600px) {
+      /* grids viram 1 coluna */
+      .counters-grid {
+        grid-template-columns: 1fr;
+      }
+      .counters-grid .counter-card:last-child {
+        grid-column: unset;
+        max-width: 100%;
+      }
+
+      .places-grid {
+        grid-template-columns: 1fr;
+      }
+      .places-grid .place-card:last-child {
+        grid-column: unset;
+        max-width: 100%;
+      }
+
+      /* fontes dos contadores menores */
+      .counter-days,
+      .counter-hours,
+      .counter-seconds {
+        font-size: 2rem;
+      }
+
+      .counter-time-sep { font-size: 1.6rem; }
+
+      /* carrossel */
+      .carousel-slide { width: 200px; height: 260px; }
+
+      /* seções com menos padding lateral */
+      .section { padding: 4rem 1.2rem; }
+      #counters { padding: 4rem 1.2rem; }
+      #places   { padding: 4rem 1.2rem; }
+
+      /* hero */
+      .hero-title { font-size: clamp(2.8rem, 16vw, 5rem); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Fundo animado de corações -->
+<canvas id="hearts-canvas"></canvas>
+
+<!-- ── HERO ── -->
+<section id="hero">
+  <p class="hero-eyebrow">uma página só sua</p>
+  <h1 class="hero-title">Para você,<br><span>Meu Amor.</span></h1>
+  <p class="hero-sub">Algumas palavras, algumas besteiras, e muito do que sinto por você.</p>
+  <div class="scroll-hint">
+    <div class="line"></div>
+    <span>role para baixo</span>
+  </div>
+</section>
+
+<!-- ── CARTA ── -->
+<div class="section reveal">
+  <p class="section-label">carta para você</p>
+  <h2 class="section-title">Tudo que eu<br>queria te <em>dizer</em></h2>
+  <p class="section-text">
+    Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.
+    <br><br>
+    Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum. Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque laudantium.
+    <br><br>
+    Nemo enim ipsam voluptatem quia voluptas sit aspernatur aut odit aut fugit, sed quia consequuntur magni dolores eos qui ratione voluptatem sequi nesciunt. Neque porro quisquam est, qui dolorem ipsum quia dolor sit amet.
+  </p>
+
+  <!-- Foto após a carta — substitua o placeholder pela sua imagem -->
+  <div class="carta-photo">
+    <!-- Para adicionar sua foto: remova o div.carta-photo-placeholder e descomente a linha abaixo -->
+    <!-- <img src="sua-foto.jpg" alt="Nossa foto" /> -->
+    <div class="carta-photo-placeholder">
+      <img src="foto4.jpeg" alt="Nossa foto" />
+    </div>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<!-- ── CONTADORES ── -->
+<section id="counters">
+  <div class="counters-inner reveal">
+    <p class="section-label" style="text-align:center;">nossa história em tempo real</p>
+    <h2 class="section-title" style="text-align:center;">Cada segundo<br>conta <em>muito</em></h2>
+    <div class="counters-grid">
+
+      <div class="counter-card">
+        <div class="counter-icon">💬</div>
+        <div class="counter-label">desde que começamos a conversar</div>
+        <div class="counter-time-row">
+          <div class="counter-time-block">
+            <div class="counter-days" id="d-talk">0</div>
+            <div class="counter-unit">dias</div>
+          </div>
+          <div class="counter-time-sep">:</div>
+          <div class="counter-time-block">
+            <div class="counter-hours" id="h-talk">00</div>
+            <div class="counter-unit">horas</div>
+          </div>
+          <div class="counter-time-sep">:</div>
+          <div class="counter-time-block">
+            <div class="counter-seconds" id="s-talk">00</div>
+            <div class="counter-unit">seg</div>
+          </div>
+        </div>
+        <div class="counter-since">15 de janeiro de 2026</div>
+      </div>
+
+      <div class="counter-card">
+        <div class="counter-icon">✨</div>
+        <div class="counter-label">desde que nos vimos pela 1ª vez</div>
+        <div class="counter-time-row">
+          <div class="counter-time-block">
+            <div class="counter-days" id="d-met">0</div>
+            <div class="counter-unit">dias</div>
+          </div>
+          <div class="counter-time-sep">:</div>
+          <div class="counter-time-block">
+            <div class="counter-hours" id="h-met">00</div>
+            <div class="counter-unit">horas</div>
+          </div>
+          <div class="counter-time-sep">:</div>
+          <div class="counter-time-block">
+            <div class="counter-seconds" id="s-met">00</div>
+            <div class="counter-unit">seg</div>
+          </div>
+        </div>
+        <div class="counter-since">02 de maio de 2026</div>
+      </div>
+
+      <div class="counter-card">
+        <div class="counter-icon">🤍</div>
+        <div class="counter-label">desde que começamos a namorar</div>
+        <div class="counter-time-row">
+          <div class="counter-time-block">
+            <div class="counter-days" id="d-together">0</div>
+            <div class="counter-unit">dias</div>
+          </div>
+          <div class="counter-time-sep">:</div>
+          <div class="counter-time-block">
+            <div class="counter-hours" id="h-together">00</div>
+            <div class="counter-unit">horas</div>
+          </div>
+          <div class="counter-time-sep">:</div>
+          <div class="counter-time-block">
+            <div class="counter-seconds" id="s-together">00</div>
+            <div class="counter-unit">seg</div>
+          </div>
+        </div>
+        <div class="counter-since">07 de junho de 2026</div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ── LUGARES ── -->
+<section id="places">
+  <div class="places-inner reveal">
+    <p class="section-label">nossos lugares</p>
+    <h2 class="section-title">Onde tudo<br><em>começou</em></h2>
+    <p class="section-text" style="margin-bottom:0;">Os lugares que guardam um pedacinho de nós.</p>
+
+    <div class="places-grid">
+      <!-- Substitua o src das imagens pelos seus arquivos -->
+      <div class="place-card">
+        <div class="place-placeholder">
+
+          <img src="foto3.jpeg" alt="first time" style="object-position: center bottom;">
+        </div>
+        <div class="place-overlay">
+          <p class="place-caption">Onde nos encontramos pela primeira vez.</p>
+        </div>
+      </div>
+
+      <div class="place-card">
+        <div class="place-placeholder">
+         
+          <img src="foto2.jpeg" alt="lovu" style="object-position: right center;">
+        </div>
+        <div class="place-overlay">
+          <p class="place-caption">Nesse dia, eu entendi e percebi que você poderia me ensinar várias coisas.</p>
+        </div>
+      </div>
+
+      <div class="place-card">
+        <div class="place-placeholder">
+
+          <img src="foto6.jpg" alt="us">
+        </div>
+        <div class="place-overlay">
+          <p class="place-caption">Uma de nossas representações e versões de outros universos.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── CARROSSEL ── -->
+<section id="carousel-section">
+  <div class="carousel-header reveal">
+    <p class="section-label">nossas fotos</p>
+    <h2 class="section-title">Memórias que<br><em>guardo</em> com carinho</h2>
+  </div>
+
+  <div class="carousel-track-wrap">
+    <div class="carousel-track" id="carousel-track">
+      <!-- Originais (4 fotos reais) -->
+      <div class="carousel-slide"><img loading="eager" src="foto5.jpeg" alt="" style="object-position: center 15%;"></div>
+      <div class="carousel-slide"><img loading="eager" src="amor.jpeg" alt="" style="object-position: left center;"></div>
+      <div class="carousel-slide"><img loading="eager" src="vida.jpeg" alt="" style="object-position: 70% center;"></div>
+      <div class="carousel-slide"><img loading="eager" src="foto1.jpeg" alt=""></div>
+      <!-- Cópias para loop suave -->
+      <div class="carousel-slide"><img loading="eager" src="foto5.jpeg" alt="" style="object-position: center 15%;"></div>
+      <div class="carousel-slide"><img loading="eager" src="amor.jpeg" alt="" style="object-position: left center;"></div>
+      <div class="carousel-slide"><img loading="eager" src="vida.jpeg" alt="" style="object-position: 70% center;"></div>
+      <div class="carousel-slide"><img loading="eager" src="foto1.jpeg" alt=""></div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ── LUGARES ── -->
+<section id="places">
+  <div class="places-inner reveal">
+    <p class="section-label">nossos lugares</p>
+    <h2 class="section-title">Onde tudo<br><em>começou</em></h2>
+    <p class="section-text" style="margin-bottom:0;">Os lugares que guardam um pedacinho de nós.</p>
+
+    <div class="places-grid">
+      <!-- Substitua o src das imagens pelos seus arquivos -->
+      <div class="place-card">
+        <div class="place-placeholder">
+
+          <img src="foto3.jpeg" alt="first time" style="object-position: center bottom;">
+        </div>
+        <div class="place-overlay">
+          <p class="place-caption">Onde nos encontramos pela primeira vez.</p>
+        </div>
+      </div>
+
+      <div class="place-card">
+        <div class="place-placeholder">
+         
+          <img src="foto2.jpeg" alt="lovu" style="object-position: right center;">
+        </div>
+        <div class="place-overlay">
+          <p class="place-caption">Nesse dia, eu entendi e percebi que você poderia me ensinar várias coisas.</p>
+        </div>
+      </div>
+
+      <div class="place-card">
+        <div class="place-placeholder">
+
+          <img src="foto6.jpg" alt="us">
+        </div>
+        <div class="place-overlay">
+          <p class="place-caption">Uma de nossas representações e versões de outros universos.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── CARROSSEL ── -->
+<section id="carousel-section">
+  <div class="carousel-header reveal">
+    <p class="section-label">nossas fotos</p>
+    <h2 class="section-title">Memórias que<br><em>guardo</em> com carinho</h2>
+  </div>
+
+  <div class="carousel-track-wrap">
+    <div class="carousel-track" id="carousel-track">
+      <!-- Originais (4 fotos reais) -->
+      <div class="carousel-slide"><img src="foto5.jpeg" alt="" style="object-position: center 15%;"></div>
+      <div class="carousel-slide"><img src="amor.jpeg" alt="" style="object-position: left center;"></div>
+      <div class="carousel-slide"><img src="vida.jpeg" alt="" style="object-position: 70% center;"></div>
+      <div class="carousel-slide"><img src="foto1.jpeg" alt=""></div>
+      <!-- Cópias para loop suave -->
+      <div class="carousel-slide"><img src="foto5.jpeg" alt="" style="object-position: center 15%;"></div>
+      <div class="carousel-slide"><img src="amor.jpeg" alt="" style="object-position: left center;"></div>
+      <div class="carousel-slide"><img src="vida.jpeg" alt="" style="object-position: 70% center;"></div>
+      <div class="carousel-slide"><img src="foto1.jpeg" alt=""></div>
+    </div>
+  </div>
+</section>
+
+<!-- ── FOOTER ── -->
+<footer>
+  <span class="footer-heart">🤍</span>
+  Feito com amor, só pra você.<br>
+  <em style="color: var(--rose); font-family: 'Playfair Display', serif;">Vida.</em>
+</footer>
+
+<script>
+  /* ── CORAÇÕES NO FUNDO ── */
+  const canvas = document.getElementById('hearts-canvas');
+  const ctx = canvas.getContext('2d');
+  let hearts = [];
+
+  function resize() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+  }
+  resize();
+  window.addEventListener('resize', resize);
+
+  function randomHeart() {
+    return {
+      x: Math.random() * canvas.width,
+      y: canvas.height + 20,
+      size: Math.random() * 10 + 6,
+      speed: Math.random() * 0.4 + 0.2,
+      opacity: Math.random() * 0.5 + 0.2,
+      drift: (Math.random() - 0.5) * 0.3,
+    };
+  }
+
+  function drawHeart(x, y, size, opacity) {
+    ctx.save();
+    ctx.globalAlpha = opacity;
+    ctx.fillStyle = '#f2a7bb';
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    ctx.bezierCurveTo(x, y - size * 0.3, x - size * 0.5, y - size * 0.8, x - size * 0.5, y - size * 0.5);
+    ctx.bezierCurveTo(x - size * 0.5, y - size * 1.1, x, y - size * 1.0, x, y - size * 0.7);
+    ctx.bezierCurveTo(x, y - size * 1.0, x + size * 0.5, y - size * 1.1, x + size * 0.5, y - size * 0.5);
+    ctx.bezierCurveTo(x + size * 0.5, y - size * 0.8, x, y - size * 0.3, x, y);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  for (let i = 0; i < 18; i++) {
+    const h = randomHeart();
+    h.y = Math.random() * canvas.height;
+    hearts.push(h);
+  }
+
+  function animate() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    hearts.forEach((h, i) => {
+      drawHeart(h.x, h.y, h.size, h.opacity);
+      h.y -= h.speed;
+      h.x += h.drift;
+      if (h.y < -20) hearts[i] = randomHeart();
+    });
+    requestAnimationFrame(animate);
+  }
+  animate();
+
+  /* ── CONTADORES EM TEMPO REAL ── */
+  function timeSince(dateStr) {
+    const start = new Date(dateStr);
+    const now = new Date();
+    const diff = Math.floor((now - start) / 1000); // total em segundos
+    const days = Math.floor(diff / 86400);
+    const hours = Math.floor((diff % 86400) / 3600);
+    const secs = diff % 60;
+    return { days, hours, secs };
+  }
+
+  function pad(n) { return String(n).padStart(2, '0'); }
+
+  function updateCounters() {
+    const talk     = timeSince('2026-01-15');
+    const met      = timeSince('2026-05-02');
+    const together = timeSince('2026-06-07');
+
+    document.getElementById('d-talk').textContent      = talk.days;
+    document.getElementById('h-talk').textContent      = pad(talk.hours);
+    document.getElementById('s-talk').textContent      = pad(talk.secs);
+
+    document.getElementById('d-met').textContent       = met.days;
+    document.getElementById('h-met').textContent       = pad(met.hours);
+    document.getElementById('s-met').textContent       = pad(met.secs);
+
+    document.getElementById('d-together').textContent  = together.days;
+    document.getElementById('h-together').textContent  = pad(together.hours);
+    document.getElementById('s-together').textContent  = pad(together.secs);
+  }
+
+  updateCounters();
+  setInterval(updateCounters, 1000);
+
+  /* ── REVEAL ON SCROLL ── */
+  const reveals = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('visible');
+        observer.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.12 });
+  reveals.forEach(r => observer.observe(r));
+
+  window.addEventListener('scroll', () => {}, { passive: true });
+
+  /* ── CARROSSEL AUTOMÁTICO ── */
+  const track = document.getElementById('carousel-track');
+  const slideWidth = 280 + 19.2; // width + gap (1.2rem ≈ 19.2px)
+  const totalSlides = 4; // originais
+  let pos = 0;
+  let paused = false;
+
+  track.addEventListener('mouseenter', () => paused = true);
+  track.addEventListener('mouseleave', () => paused = false);
+
+  function tickCarousel() {
+    if (!paused) {
+      pos += 0.6;
+      if (pos >= slideWidth * totalSlides) pos = 0;
+      track.style.transform = `translateX(-${pos}px)`;
+    }
+    requestAnimationFrame(tickCarousel);
+  }
+  tickCarousel();
+</script>
+</body>
+</html>
